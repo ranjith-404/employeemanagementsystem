@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;transition:.3s}
+header{background:#2563eb;color:#fff;padding:16px;font-size:24px}
+.container{max-width:800px;margin:20px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+label{display:block;margin-top:15px;font-weight:bold}
+input,select{width:100%;padding:10px;margin-top:5px}
+button{margin-top:20px;padding:10px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.dark{background:#111827;color:#fff}
+.dark .container{background:#1f2937}
+</style>
+</head>
+<body>
+<header>Settings</header>
+<div class="container">
+<h2>Admin Profile</h2>
+
+<label>Admin Name</label>
+<input id="name" placeholder="Enter name">
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label>Change Password</label>
+<input id="password" type="password" placeholder="New password">
+
+<label>Theme</label>
+<select id="theme">
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+
+<button onclick="save()">Save Settings</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<script>
+const settings=JSON.parse(localStorage.getItem("settings")||"{}");
+name.value=settings.name||"";
+email.value=settings.email||"";
+password.value=settings.password||"";
+theme.value=settings.theme||"light";
+
+if(theme.value==="dark")document.body.classList.add("dark");
+
+theme.onchange=()=>{
+document.body.classList.toggle("dark",theme.value==="dark");
+};
+
+function save(){
+const data={
+name:name.value,
+email:email.value,
+password:password.value,
+theme:theme.value
+};
+localStorage.setItem("settings",JSON.stringify(data));
+alert("Settings saved successfully!");
+}
+
+function logout(){
+if(confirm("Are you sure you want to logout?")){
+window.location.href="index.html";
+}
+}
+</script>
+</body>
+</html>

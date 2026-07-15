@@ -1,0 +1,47 @@
+:root {
+    /* Brand colors */
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --secondary: #06b6d4;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+
+    /* Light theme (default) */
+    --bg-body: #eef1f8;
+    --bg-gradient-start: #e0e7ff;
+    --bg-gradient-end: #f0fdfa;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+
+    /* Glassmorphism surface */
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.35);
+    --glass-shadow: rgba(31, 38, 135, 0.15);
+    --glass-blur: 16px;
+
+    /* Layout */
+    --sidebar-width: 260px;
+    --topbar-height: 70px;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.3s ease;
+}
+
+[data-theme="dark"] {
+    --bg-body: #0f1123;
+    --bg-gradient-start: #171a34;
+    --bg-gradient-end: #0f1123;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --glass-bg: rgba(30, 32, 60, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: rgba(0, 0, 0, 0.4);
+}

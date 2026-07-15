@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Departments — Meridian EMS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div><div class="brand-name">Meridian</div><div class="brand-sub">EMS Portal</div></div>
+    </div>
+    <div class="brand-rule"></div>
+    <nav class="nav">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+      <a href="employees.html" class="nav-link"><i class="fa-solid fa-users"></i> Employees</a>
+      <a href="departments.html" class="nav-link active"><i class="fa-solid fa-building"></i> Departments</a>
+      <a href="attendance.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      <a href="payroll.html" class="nav-link"><i class="fa-solid fa-sack-dollar"></i> Payroll</a>
+      <a href="reports.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a>
+      <a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">Meridian EMS &middot; v1.0</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <span class="page-title">Departments</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="profile-menu">
+          <div class="profile-btn" id="profileBtn">
+            <div class="profile-avatar">A</div>
+            <span class="profile-name">Admin</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--text-faint);"></i>
+          </div>
+          <div class="dropdown" id="dropdown">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> My profile</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            <div class="dropdown-divider"></div>
+            <a href="index.html" class="danger" id="logoutLink"><i class="fa-solid fa-right-from-bracket"></i> Log out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="toolbar fade-in">
+        <input id="search" class="search-input" placeholder="Search departments...">
+        <button class="btn btn-primary" style="margin-left:auto;" onclick="openDlg()"><i class="fa-solid fa-plus"></i> Add department</button>
+      </div>
+      <div id="grid" class="grid grid-3"></div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="modal-head">Department details</div>
+  <form onsubmit="save(event)">
+    <div><label class="form-label">Department name</label><input id="name" class="form-input" required></div>
+    <div><label class="form-label">Manager</label><input id="manager" class="form-input" required></div>
+    <div><label class="form-label">Employee count</label><input id="count" type="number" class="form-input" required></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" onclick="dlg.close()">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save department</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/shell.js"></script>
+<script>
+let edit=-1;
+let deps=JSON.parse(localStorage.getItem('departments')||'[{"name":"IT","manager":"John Carter","count":25},{"name":"HR","manager":"Sarah Lin","count":8},{"name":"Finance","manager":"David Osei","count":12}]');
+const grid=document.getElementById('grid'), dlg=document.getElementById('dlg');
+
+function render(){
+  const q=search.value.toLowerCase();
+  grid.innerHTML='';
+  const rows = deps.filter(d=>d.name.toLowerCase().includes(q));
+  if(!rows.length){ grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-faint);padding:30px;">No departments found</div>`; }
+  rows.forEach((d,i)=>{
+    grid.innerHTML += `<div class="card fade-in">
+      <div class="stat-label">Department</div>
+      <h3 class="font-display" style="color:var(--navy);font-size:20px;margin-bottom:14px;">${d.name}</h3>
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:6px;"><i class="fa-solid fa-user-tie" style="width:16px;color:var(--blue);"></i> ${d.manager}</p>
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:16px;"><i class="fa-solid fa-users" style="width:16px;color:var(--blue);"></i> ${d.count} employees</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="editDep(${i})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="delDep(${i})">Delete</button>
+      </div></div>`;
+  });
+  localStorage.setItem('departments', JSON.stringify(deps));
+}
+
+search.oninput=render;
+function openDlg(){ edit=-1; document.querySelector('form').reset(); dlg.showModal(); }
+function editDep(i){ edit=i; const d=deps[i]; name.value=d.name; manager.value=d.manager; count.value=d.count; dlg.showModal(); }
+function delDep(i){ if(confirm('Delete this department?')){ deps.splice(i,1); render(); } }
+function save(e){
+  e.preventDefault();
+  const d={name:name.value,manager:manager.value,count:count.value};
+  if(edit>-1) deps[edit]=d; else deps.push(d);
+  dlg.close(); render();
+}
+render();
+</script>
+</body>
+</html>

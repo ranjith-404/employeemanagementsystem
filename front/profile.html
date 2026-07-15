@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports — Meridian EMS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div><div class="brand-name">Meridian</div><div class="brand-sub">EMS Portal</div></div>
+    </div>
+    <div class="brand-rule"></div>
+    <nav class="nav">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+      <a href="employees.html" class="nav-link"><i class="fa-solid fa-users"></i> Employees</a>
+      <a href="departments.html" class="nav-link"><i class="fa-solid fa-building"></i> Departments</a>
+      <a href="attendance.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      <a href="payroll.html" class="nav-link"><i class="fa-solid fa-sack-dollar"></i> Payroll</a>
+      <a href="reports.html" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Reports</a>
+      <a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">Meridian EMS &middot; v1.0</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <span class="page-title">Reports</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="profile-menu">
+          <div class="profile-btn" id="profileBtn">
+            <div class="profile-avatar">A</div>
+            <span class="profile-name">Admin</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--text-faint);"></i>
+          </div>
+          <div class="dropdown" id="dropdown">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> My profile</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            <div class="dropdown-divider"></div>
+            <a href="index.html" class="danger" id="logoutLink"><i class="fa-solid fa-right-from-bracket"></i> Log out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="grid grid-4 fade-in" style="margin-bottom:24px;">
+        <div class="card"><div class="stat-label">Total employees</div><div class="stat-value" id="emp">0</div></div>
+        <div class="card"><div class="stat-label">Departments</div><div class="stat-value blue" id="dep">0</div></div>
+        <div class="card"><div class="stat-label">Attendance records</div><div class="stat-value" id="att">0</div></div>
+        <div class="card"><div class="stat-label">Payroll records</div><div class="stat-value blue" id="pay">0</div></div>
+      </div>
+
+      <div class="toolbar fade-in fade-in-1" style="margin-bottom:8px;">
+        <h3 class="font-display" style="color:var(--navy);font-size:19px;">Generate reports</h3>
+        <div style="margin-left:auto;display:flex;gap:10px;">
+          <button class="btn btn-outline" onclick="downloadCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+          <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print report</button>
+        </div>
+      </div>
+
+      <div class="table-card fade-in fade-in-2">
+        <table>
+          <thead><tr><th>Module</th><th>Total records</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/shell.js"></script>
+<script>
+const employees = JSON.parse(localStorage.getItem('emps') || '[]');
+const departments = JSON.parse(localStorage.getItem('departments') || '[]');
+const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+const payroll = JSON.parse(localStorage.getItem('payroll') || '[]');
+
+emp.textContent = employees.length;
+dep.textContent = departments.length;
+att.textContent = attendance.length;
+pay.textContent = payroll.length;
+
+tb.innerHTML = `
+  <tr><td>Employees</td><td>${employees.length}</td></tr>
+  <tr><td>Departments</td><td>${departments.length}</td></tr>
+  <tr><td>Attendance</td><td>${attendance.length}</td></tr>
+  <tr><td>Payroll</td><td>${payroll.length}</td></tr>
+`;
+
+function downloadCSV(){
+  let csv = 'Module,Total Records\n';
+  csv += `Employees,${employees.length}\n`;
+  csv += `Departments,${departments.length}\n`;
+  csv += `Attendance,${attendance.length}\n`;
+  csv += `Payroll,${payroll.length}\n`;
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'meridian-ems-report.csv';
+  a.click();
+}
+</script>
+</body>
+</html>

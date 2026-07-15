@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll — Meridian EMS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div><div class="brand-name">Meridian</div><div class="brand-sub">EMS Portal</div></div>
+    </div>
+    <div class="brand-rule"></div>
+    <nav class="nav">
+      <a href="dashboard.html" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+      <a href="employees.html" class="nav-link"><i class="fa-solid fa-users"></i> Employees</a>
+      <a href="departments.html" class="nav-link"><i class="fa-solid fa-building"></i> Departments</a>
+      <a href="attendance.html" class="nav-link"><i class="fa-solid fa-calendar-check"></i> Attendance</a>
+      <a href="payroll.html" class="nav-link active"><i class="fa-solid fa-sack-dollar"></i> Payroll</a>
+      <a href="reports.html" class="nav-link"><i class="fa-solid fa-chart-line"></i> Reports</a>
+      <a href="settings.html" class="nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">Meridian EMS &middot; v1.0</div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle"><i class="fa-solid fa-bars"></i></button>
+        <span class="page-title">Payroll</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="profile-menu">
+          <div class="profile-btn" id="profileBtn">
+            <div class="profile-avatar">A</div>
+            <span class="profile-name">Admin</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:11px;color:var(--text-faint);"></i>
+          </div>
+          <div class="dropdown" id="dropdown">
+            <a href="profile.html"><i class="fa-solid fa-user"></i> My profile</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            <div class="dropdown-divider"></div>
+            <a href="index.html" class="danger" id="logoutLink"><i class="fa-solid fa-right-from-bracket"></i> Log out</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="grid grid-2 fade-in" style="margin-bottom:22px;">
+        <div class="card"><div class="stat-label">Payroll records</div><div class="stat-value" id="empCount">0</div></div>
+        <div class="card"><div class="stat-label">Total net payroll</div><div class="stat-value blue" id="totalPay">&#8377;0</div></div>
+      </div>
+
+      <div class="toolbar fade-in fade-in-1">
+        <input id="search" class="search-input" placeholder="Search employee...">
+        <button class="btn btn-primary" style="margin-left:auto;" onclick="openDlg()"><i class="fa-solid fa-plus"></i> Add payroll entry</button>
+      </div>
+
+      <div class="table-card fade-in fade-in-2">
+        <table>
+          <thead><tr><th>Name</th><th>Basic</th><th>Bonus</th><th>Deduction</th><th>Net salary</th><th>Actions</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="modal-head">Payroll entry</div>
+  <form onsubmit="save(event)">
+    <div><label class="form-label">Employee name</label><input id="name" class="form-input" required></div>
+    <div><label class="form-label">Basic salary</label><input id="basic" type="number" class="form-input" required></div>
+    <div><label class="form-label">Bonus</label><input id="bonus" type="number" class="form-input" value="0"></div>
+    <div><label class="form-label">Deduction</label><input id="deduction" type="number" class="form-input" value="0"></div>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" onclick="dlg.close()">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save entry</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/shell.js"></script>
+<script>
+let edit=-1, data=JSON.parse(localStorage.getItem('payroll')||'[]');
+const tb=document.getElementById('tb'), dlg=document.getElementById('dlg');
+
+function render(){
+  const q=search.value.toLowerCase();
+  tb.innerHTML=''; let total=0;
+  const rows = data.filter(r=>r.name.toLowerCase().includes(q));
+  if(!rows.length){ tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-faint);padding:30px;">No payroll entries</td></tr>`; }
+  data.forEach(r => total += Number(r.basic)+Number(r.bonus)-Number(r.deduction));
+  rows.forEach((r,i)=>{
+    const net = Number(r.basic)+Number(r.bonus)-Number(r.deduction);
+    tb.innerHTML += `<tr>
+      <td>${r.name}</td><td>&#8377;${Number(r.basic).toLocaleString()}</td><td>&#8377;${Number(r.bonus).toLocaleString()}</td>
+      <td>&#8377;${Number(r.deduction).toLocaleString()}</td><td><b>&#8377;${net.toLocaleString()}</b></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editRow(${i})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="delRow(${i})">Delete</button>
+      </td></tr>`;
+  });
+  empCount.textContent = data.length;
+  totalPay.textContent = '\u20b9' + total.toLocaleString();
+  localStorage.setItem('payroll', JSON.stringify(data));
+}
+
+search.oninput=render;
+function openDlg(){ edit=-1; document.querySelector('form').reset(); bonus.value=0; deduction.value=0; dlg.showModal(); }
+function editRow(i){ edit=i; const r=data[i]; name.value=r.name; basic.value=r.basic; bonus.value=r.bonus; deduction.value=r.deduction; dlg.showModal(); }
+function delRow(i){ if(confirm('Delete this payroll entry?')){ data.splice(i,1); render(); } }
+function save(e){
+  e.preventDefault();
+  const r={name:name.value,basic:basic.value,bonus:bonus.value,deduction:deduction.value};
+  if(edit>-1) data[edit]=r; else data.push(r);
+  dlg.close(); render();
+}
+render();
+</script>
+</body>
+</html>
